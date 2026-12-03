@@ -36,6 +36,26 @@ cmake --install build --prefix /path/to/project
 
 会将插件放到 `controllers/libwcas_maa_controller.so`。
 
+## 发布包（薄包）
+
+`packaging/assemble.sh` 会把 MaaMITM 插件和 WCAS 薄运行时组装成可解压即用的发布包：
+
+```sh
+# 需要先构建 MaaMITM，并准备好 WCAS 的 build/Release
+./packaging/assemble.sh
+```
+
+产物：
+
+```text
+dist/MaaMITM-WCAS/                 # 解压目录
+dist/MaaMITM-WCAS-<version>.tar.gz
+```
+
+详细安装、WCAS 启动、控制器配置和验收步骤见
+[docs/INSTALL.md](docs/INSTALL.md)，打包边界与已知阻塞项见
+[docs/PACKAGING.md](docs/PACKAGING.md)。
+
 ## 在 ProjectInterface 中使用
 
 把插件放到项目根目录下的 `controllers/`，然后在入口 `interface.json` 中声明：

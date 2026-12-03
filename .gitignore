@@ -1,5 +1,6 @@
 build/
 build-*/
+dist/
 install/
 .cache/
 compile_commands.json
@@ -10,3 +11,4 @@ compile_commands.json
 *.a
 *.lib
 *.exe
+dist/

@@ -1,0 +1,28 @@
+{
+    "interface_version": 2,
+    "name": "MaaMITM-WCAS",
+    "label": "MaaMITM WCAS",
+    "version": "0.1.0",
+    "description": "MaaMITM WCAS controller package. Merge your resource and task entries before use.",
+    "controller": [
+        {
+            "name": "WCAS",
+            "label": "WCAS (Wayland)",
+            "description": "Connect to a running WCAS session.",
+            "type": "Custom",
+            "custom": {
+                "library": "controllers/libwcas_maa_controller.so",
+                "config": {
+                    "socket": "",
+                    "window_index": -1,
+                    "window_title": "",
+                    "window_app_id": "",
+                    "frames_fps": 30,
+                    "use_win32_vk_code": true,
+                    "stop_app_detach": true
+                }
+            }
+        }
+    ],
+    "resource": []
+}

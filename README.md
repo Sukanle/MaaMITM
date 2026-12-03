@@ -1,4 +1,4 @@
-# MaaExCtrl
+# MaaMITM
 
 MaaFramework 第三方扩展控制器集合。
 

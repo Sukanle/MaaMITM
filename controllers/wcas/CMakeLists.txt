@@ -15,7 +15,7 @@ if(UNIX AND NOT APPLE)
     target_link_libraries(wcas_maa_controller PRIVATE rt)
 endif()
 
-if(MAAEXCTRL_BUILD_WCAS_CLI)
+if(MAAMITM_BUILD_WCAS_CLI)
     add_executable(wcas_maa_adapter
         src/main.cpp
         ${WCAS_SOURCES})

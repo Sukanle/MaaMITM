@@ -22,7 +22,7 @@ WCAS进程仍负责管理目标应用程序的生命周期。适配器仅连接�
 
 ## 构建
 
-在 MaaExCtrl 仓库根目录构建，使用安装后的 MaaFramework SDK：
+在 MaaMITM 仓库根目录构建，使用安装后的 MaaFramework SDK：
 
 ```sh
 cmake -S . -B build \

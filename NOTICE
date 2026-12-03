@@ -1,0 +1,28 @@
+MaaExCtrl
+Copyright 2026 Sukanle
+
+This product includes software developed as part of the WCAS project
+(https://github.com/Sukanle/WCAS), licensed under the Apache License,
+Version 2.0.
+
+--------------------------------------------------------------------------------
+
+Third-party components
+
+This product depends on, but does not include, the following third-party
+software. Each remains under its own license; see the corresponding project
+for the full terms.
+
+  MaaFramework
+    https://github.com/MaaXYZ/MaaFramework
+    GNU Lesser General Public License v3.0
+    Dynamically linked through the host UI/SDK; not bundled with this project.
+
+  meojson
+    https://github.com/MaaXYZ/MaaUtils
+    MIT License
+    Header-only JSON library shipped with the MaaFramework SDK.
+
+  Boost.Program_options (optional, CLI only)
+    https://www.boost.org/
+    Boost Software License 1.0

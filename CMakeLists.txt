@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.28)
+
+project(MaaExCtrl LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+option(MAAEXCTRL_BUILD_WCAS "Build the WCAS custom controller" ON)
+option(MAAEXCTRL_BUILD_WCAS_CLI "Build the WCAS diagnostic CLI" ON)
+
+find_package(MaaFramework CONFIG REQUIRED)
+
+if(MAAEXCTRL_BUILD_WCAS)
+    add_subdirectory(controllers/wcas)
+endif()

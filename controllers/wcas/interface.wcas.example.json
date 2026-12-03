@@ -1,0 +1,16 @@
+{
+    "name": "WCAS",
+    "type": "Custom",
+    "custom": {
+        "library": "controllers/libwcas_maa_controller.so",
+        "config": {
+            "socket": "",
+            "window_index": -1,
+            "window_title": "",
+            "window_app_id": "",
+            "frames_fps": 30,
+            "use_win32_vk_code": false,
+            "stop_app_detach": false
+        }
+    }
+}

@@ -1,0 +1,12 @@
+build/
+build-*/
+install/
+.cache/
+compile_commands.json
+*.so
+*.dylib
+*.dll
+*.o
+*.a
+*.lib
+*.exe

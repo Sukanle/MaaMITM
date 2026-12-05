@@ -9,18 +9,16 @@
 #include <vector>
 
 #ifdef WCAS_MAA_HAVE_BOOST_PROGRAM_OPTIONS
-#include <boost/program_options.hpp>
+#  include <boost/program_options.hpp>
 #endif
 
 #include "MaaFramework/MaaAPI.h"
 
 #include "wcas_controller.h"
 
-namespace
-{
+namespace {
 
-struct Options
-{
+struct Options {
     std::string socket_path;
     std::string probe_image;
     std::string resource_dir;
@@ -38,8 +36,7 @@ struct Options
     int32_t frames_fps = 0;
 };
 
-enum class ParseResult
-{
+enum class ParseResult {
     Ok,
     Help,
     Error,
@@ -49,8 +46,7 @@ enum class ParseResult
 
 namespace po = boost::program_options;
 
-ParseResult parse_options(int argc, char** argv, Options& options)
-{
+ParseResult parse_options(int argc, char **argv, Options &options) {
     bool no_select_window = false;
 
     po::options_description visible("options");
@@ -102,8 +98,7 @@ ParseResult parse_options(int argc, char** argv, Options& options)
             std::cerr << "Invalid --frames value\n";
             return ParseResult::Error;
         }
-    }
-    catch (const po::error& error) {
+    } catch (const po::error &error) {
         std::cerr << "wcas_maa_adapter: " << error.what() << '\n';
         std::cerr << visible << '\n';
         return ParseResult::Error;
@@ -115,8 +110,7 @@ ParseResult parse_options(int argc, char** argv, Options& options)
 
 #else
 
-void print_usage(const char* program)
-{
+void print_usage(const char *program) {
     std::cerr << "Usage: " << program << " [options]\n"
               << "  --socket PATH        WCAS UDS socket (default: $XDG_RUNTIME_DIR/wcas/latest)\n"
               << "  --win32-vk           Key codes use Win32 VK values instead of Linux evdev values\n"
@@ -135,78 +129,60 @@ void print_usage(const char* program)
               << "  --verbose            Print connection and window details\n";
 }
 
-bool parse_int(const std::string& text, int32_t& value)
-{
-    char* end = nullptr;
+bool parse_int(const std::string &text, int32_t &value) {
+    char *end = nullptr;
     const long parsed = std::strtol(text.c_str(), &end, 10);
-    if (end == text.c_str() || *end != '\0' || parsed < std::numeric_limits<int32_t>::min()
-        || parsed > std::numeric_limits<int32_t>::max()) {
+    if (end == text.c_str() || *end != '\0' || parsed < std::numeric_limits<int32_t>::min() ||
+        parsed > std::numeric_limits<int32_t>::max()) {
         return false;
     }
     value = static_cast<int32_t>(parsed);
     return true;
 }
 
-ParseResult parse_options(int argc, char** argv, Options& options)
-{
+ParseResult parse_options(int argc, char **argv, Options &options) {
     for (int i = 1; i < argc; ++i) {
         const std::string argument = argv[i];
         if (argument == "--socket" && i + 1 < argc) {
             options.socket_path = argv[++i];
-        }
-        else if (argument == "--win32-vk") {
+        } else if (argument == "--win32-vk") {
             options.win32_vk_code = true;
-        }
-        else if (argument == "--window" && i + 1 < argc) {
+        } else if (argument == "--window" && i + 1 < argc) {
             if (!parse_int(argv[++i], options.window_index)) {
                 std::cerr << "Invalid --window value\n";
                 return ParseResult::Error;
             }
-        }
-        else if (argument == "--window-title" && i + 1 < argc) {
+        } else if (argument == "--window-title" && i + 1 < argc) {
             options.window_title = argv[++i];
-        }
-        else if (argument == "--window-app-id" && i + 1 < argc) {
+        } else if (argument == "--window-app-id" && i + 1 < argc) {
             options.window_app_id = argv[++i];
-        }
-        else if (argument == "--no-select-window") {
+        } else if (argument == "--no-select-window") {
             options.auto_select_window = false;
-        }
-        else if (argument == "--frames" && i + 1 < argc) {
+        } else if (argument == "--frames" && i + 1 < argc) {
             if (!parse_int(argv[++i], options.frames_fps) || options.frames_fps <= 0) {
                 std::cerr << "Invalid --frames value\n";
                 return ParseResult::Error;
             }
-        }
-        else if (argument == "--raw-size") {
+        } else if (argument == "--raw-size") {
             options.raw_size = true;
-        }
-        else if (argument == "--stop-app-detach") {
+        } else if (argument == "--stop-app-detach") {
             options.stop_app_detach = true;
-        }
-        else if (argument == "--list-windows") {
+        } else if (argument == "--list-windows") {
             options.list_windows = true;
-        }
-        else if (argument == "--info") {
+        } else if (argument == "--info") {
             options.print_info = true;
-        }
-        else if (argument == "--probe" && i + 1 < argc) {
+        } else if (argument == "--probe" && i + 1 < argc) {
             options.probe_image = argv[++i];
-        }
-        else if (argument == "--resource" && i + 1 < argc) {
+        } else if (argument == "--resource" && i + 1 < argc) {
             options.resource_dir = argv[++i];
-        }
-        else if (argument == "--entry" && i + 1 < argc) {
+        } else if (argument == "--entry" && i + 1 < argc) {
             options.entry = argv[++i];
-        }
-        else if (argument == "--verbose") {
+        } else if (argument == "--verbose") {
             options.verbose = true;
-        }
-        else if (argument == "--help" || argument == "-h") {
+        } else if (argument == "--help" || argument == "-h") {
             print_usage(argv[0]);
             return ParseResult::Help;
-        }
-        else {
+        } else {
             std::cerr << "Unknown argument: " << argument << '\n';
             print_usage(argv[0]);
             return ParseResult::Error;
@@ -217,12 +193,9 @@ ParseResult parse_options(int argc, char** argv, Options& options)
 
 #endif
 
-bool save_cached_image(MaaController* controller, const std::string& path)
-{
+bool save_cached_image(MaaController *controller, const std::string &path) {
     auto buffer = MaaImageBufferCreate();
-    if (!buffer) {
-        return false;
-    }
+    if (!buffer) { return false; }
 
     const bool ok = MaaControllerCachedImage(controller, buffer) && !MaaImageBufferIsEmpty(buffer);
     if (!ok) {
@@ -232,11 +205,11 @@ bool save_cached_image(MaaController* controller, const std::string& path)
 
     // MaaFramework already owns PNG encoding; write its bytes directly so the
     // adapter has no image-codec dependency of its own.
-    const uint8_t* data = MaaImageBufferGetEncoded(buffer);
+    const uint8_t *data = MaaImageBufferGetEncoded(buffer);
     const MaaSize size = MaaImageBufferGetEncodedSize(buffer);
     std::ofstream out(path, std::ios::binary);
-    if (data == nullptr || size == 0 || !out
-        || !out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size))) {
+    if (data == nullptr || size == 0 || !out ||
+        !out.write(reinterpret_cast<const char *>(data), static_cast<std::streamsize>(size))) {
         MaaImageBufferDestroy(buffer);
         return false;
     }
@@ -245,8 +218,7 @@ bool save_cached_image(MaaController* controller, const std::string& path)
     return true;
 }
 
-bool print_windows(const std::string& socket_path)
-{
+bool print_windows(const std::string &socket_path) {
     std::vector<WCASWindow> windows;
     std::string error;
     if (!WCASController::list_windows(socket_path, windows, error)) {
@@ -260,31 +232,24 @@ bool print_windows(const std::string& socket_path)
     }
 
     std::cout << "index  selected  size        pid    app_id  title\n";
-    for (const auto& window : windows) {
-        std::cout << window.index << "      " << (window.selected ? "*" : "-") << "         " << window.width << "x" << window.height
-                  << "  " << window.pid << "  " << window.app_id << "  \"" << window.title << "\"\n";
+    for (const auto &window : windows) {
+        std::cout << window.index << "      " << (window.selected ? "*" : "-") << "         " << window.width << "x"
+                  << window.height << "  " << window.pid << "  " << window.app_id << "  \"" << window.title << "\"\n";
     }
     return true;
 }
 
-} // namespace
+}   // namespace
 
-int main(int argc, char** argv)
-{
+int main(int argc, char **argv) {
     Options options;
     const ParseResult parse_result = parse_options(argc, argv, options);
-    if (parse_result == ParseResult::Help) {
-        return 0;
-    }
-    if (parse_result == ParseResult::Error) {
-        return 2;
-    }
+    if (parse_result == ParseResult::Help) { return 0; }
+    if (parse_result == ParseResult::Error) { return 2; }
 
-    if (options.list_windows) {
-        return print_windows(options.socket_path) ? 0 : 1;
-    }
+    if (options.list_windows) { return print_windows(options.socket_path) ? 0 : 1; }
 
-    WCASControllerConfig config {
+    WCASControllerConfig config{
         .socket_path = options.socket_path,
         .win32_vk_code = options.win32_vk_code,
         .window_index = options.window_index,
@@ -297,15 +262,13 @@ int main(int argc, char** argv)
     };
     WCASController controller(std::move(config));
 
-    auto* controller_handle = MaaCustomControllerCreate(WCASController::callbacks(), &controller);
+    auto *controller_handle = MaaCustomControllerCreate(WCASController::callbacks(), &controller);
     if (!controller_handle) {
         std::cerr << "Failed to create WCAS custom controller\n";
         return 1;
     }
 
-    const auto destroy_controller = [&]() {
-        MaaControllerDestroy(controller_handle);
-    };
+    const auto destroy_controller = [&]() { MaaControllerDestroy(controller_handle); };
 
     if (options.raw_size) {
         bool value = true;
@@ -324,13 +287,11 @@ int main(int argc, char** argv)
     }
 
     if (options.print_info) {
-        MaaStringBuffer* buffer = MaaStringBufferCreate();
+        MaaStringBuffer *buffer = MaaStringBufferCreate();
         const bool ok = buffer && MaaControllerGetInfo(controller_handle, buffer);
         if (!ok) {
             std::cerr << "Failed to read WCAS controller info\n";
-            if (buffer) {
-                MaaStringBufferDestroy(buffer);
-            }
+            if (buffer) { MaaStringBufferDestroy(buffer); }
             destroy_controller();
             return 1;
         }
@@ -358,8 +319,8 @@ int main(int argc, char** argv)
         return 0;
     }
 
-    MaaResource* resource = MaaResourceCreate();
-    MaaTasker* tasker = MaaTaskerCreate();
+    MaaResource *resource = MaaResourceCreate();
+    MaaTasker *tasker = MaaTaskerCreate();
     if (!resource || !tasker) {
         std::cerr << "Failed to create resource/tasker\n";
         MaaTaskerDestroy(tasker);

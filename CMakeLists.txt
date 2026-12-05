@@ -16,5 +16,5 @@ option(MAAMITM_BUILD_WCAS_CLI "Build the WCAS diagnostic CLI" ON)
 find_package(MaaFramework CONFIG REQUIRED)
 
 if(MAAMITM_BUILD_WCAS)
-    add_subdirectory(controllers/wcas)
+  add_subdirectory(controllers/wcas)
 endif()

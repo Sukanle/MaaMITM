@@ -43,8 +43,7 @@ build/bin/wcas_maa_adapter            # CLI 诊断 / 参考
 cmake --install build --prefix /path/to/project
 ```
 
-插件会安装到 `controllers/libwcas_maa_controller.so`；项目需要在入口 `interface.json`
-中按相对路径引用它。
+插件会安装到 `controllers/libwcas_maa_controller.so`；项目需要在入口 `interface.json` 中按相对路径引用它。
 
 ## 使用方法
 
@@ -118,22 +117,22 @@ MaaFramework通常会将截图缩放到目标窗口大小，并将输入坐标�
 
 ## 控制器映射关系
 
-| MaaFramework接口                         | WCAS对应操作                                                                       |
-| ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `connect` / `connected`                  | `hello` / 本地会话状态查询                                                         |
-| `screencap`                              | `capture_sdm` + SDM `read_latest`，或 `frames.subscribe` + SDM数据读取             |
-| `click`                                  | `pointer.click`（通常不使用；此时会启用触摸功能）                                  |
-| `swipe`                                  | `pointer.drag`（通常不使用；此时会启用触摸功能）                                   |
-| `touch_down` / `touch_move` / `touch_up` | `touch.down` / `touch.move` / `touch.up`；若WCAS不支持`wl_touch`，则回退为鼠标操作 |
-| `scroll`                                 | 在上次已知光标位置执行`pointer.scroll`操作                                         |
-| `relative_move`                          | `pointer.relative`（模式为`relative`，支持`x11`或`absolute_fallback`回退方式）     |
-| `click_key`                              | `key`                                                                              |
-| `key_down` / `key_up`                    | `key.down` / `key.up`                                                              |
-| `input_text`                             | `type`                                                                             |
-| `start_app`                              | 该操作是幂等的：只要WCAS目标已运行，操作即成功                                     |
-| `stop_app`                               | 调用WCAS的`stop`命令；使用`--stop-app-detach`参数可使其变为无操作                  |
+| MaaFramework接口                         | WCAS对应操作                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `connect` / `connected`                  | `hello` / 本地会话状态查询                                                                                 |
+| `screencap`                              | `capture_sdm` + SDM `read_latest`，或 `frames.subscribe` + SDM数据读取                                     |
+| `click`                                  | `pointer.click`（通常不使用；此时会启用触摸功能）                                                          |
+| `swipe`                                  | `pointer.drag`（通常不使用；此时会启用触摸功能）                                                           |
+| `touch_down` / `touch_move` / `touch_up` | `touch.down` / `touch.move` / `touch.up`；若WCAS不支持`wl_touch`，则回退为鼠标操作                         |
+| `scroll`                                 | 在上次已知光标位置执行`pointer.scroll`操作                                                                 |
+| `relative_move`                          | `pointer.relative`（模式为`relative`，支持`x11`或`absolute_fallback`回退方式）                             |
+| `click_key`                              | `key`                                                                                                      |
+| `key_down` / `key_up`                    | `key.down` / `key.up`                                                                                      |
+| `input_text`                             | `type`                                                                                                     |
+| `start_app`                              | 该操作是幂等的：只要WCAS目标已运行，操作即成功                                                             |
+| `stop_app`                               | 调用WCAS的`stop`命令；使用`--stop-app-detach`参数可使其变为无操作                                          |
 | `get_info`                               | 返回适配器状态以及缓存的WCAS `status`快照（核心固定`type: custom`，`adapter: wcas`标识这是 WCAS provider） |
-| `shell`                                  | 不支持                                                                             |
+| `shell`                                  | 不支持                                                                                                     |
 
 适配器会同时设置两种控制器功能标志，因此MaaFramework可以通过`touch_down` / `touch_move` / `touch_up`模拟点击和滑动操作，通过`key_down` / `key_up`模拟按键操作。这种方式能够保留长按和拖动操作的语义。当WCAS报告触摸事件时，适配器会直接使用WCAS的触摸注入功能；否则则回退为鼠标操作，其中`0`表示左键，`1`表示右键，`2`表示中键。
 
@@ -174,32 +173,32 @@ MaaFramework通常会将截图缩放到目标窗口大小，并将输入坐标�
 
 ```json
 {
-    "name": "WCAS",
-    "type": "Custom",
-    "custom": {
-        "library": "controllers/libwcas_maa_controller.so",
-        "config": {
-            "socket": "/run/user/1000/wcas/1234.sock",
-            "window_title": "My Game",
-            "frames_fps": 30
-        }
+  "name": "WCAS",
+  "type": "Custom",
+  "custom": {
+    "library": "controllers/libwcas_maa_controller.so",
+    "config": {
+      "socket": "/run/user/1000/wcas/1234.sock",
+      "window_title": "My Game",
+      "frames_fps": 30
     }
+  }
 }
 ```
 
 `config` 支持的字段：
 
-| 字段                | 类型    | 说明                                                                 |
-| ------------------- | ------- | -------------------------------------------------------------------- |
-| `socket`            | string  | WCAS UDS socket；留空时使用 `$XDG_RUNTIME_DIR/wcas/latest`           |
-| `window_index`      | number  | 目标窗口索引；`-1` 表示自动选择                                      |
-| `window_title`      | string  | 按标题子串选择窗口                                                   |
-| `window_app_id`     | string  | 按 `app_id` 子串选择窗口                                             |
-| `auto_select_window` | bool    | 为 `false` 时保留 WCAS 当前窗口选择；默认 `true`                      |
-| `frames_fps`        | number  | 大于 0 时订阅连续帧；`0` 表示按需 `capture_sdm`；范围 0–240          |
-| `use_win32_vk_code` | bool    | 为 `true` 时按键使用 Win32 VK 码；否则使用 Linux evdev 码            |
-| `stop_app_detach`   | bool    | 为 `true` 时 `StopApp` 仅 detach；默认映射到 WCAS `stop`             |
-| `verbose`           | bool    | 输出连接与窗口选择日志                                               |
+| 字段                 | 类型   | 说明                                                        |
+| -------------------- | ------ | ----------------------------------------------------------- |
+| `socket`             | string | WCAS UDS socket；留空时使用 `$XDG_RUNTIME_DIR/wcas/latest`  |
+| `window_index`       | number | 目标窗口索引；`-1` 表示自动选择                             |
+| `window_title`       | string | 按标题子串选择窗口                                          |
+| `window_app_id`      | string | 按 `app_id` 子串选择窗口                                    |
+| `auto_select_window` | bool   | 为 `false` 时保留 WCAS 当前窗口选择；默认 `true`            |
+| `frames_fps`         | number | 大于 0 时订阅连续帧；`0` 表示按需 `capture_sdm`；范围 0–240 |
+| `use_win32_vk_code`  | bool   | 为 `true` 时按键使用 Win32 VK 码；否则使用 Linux evdev 码   |
+| `stop_app_detach`    | bool   | 为 `true` 时 `StopApp` 仅 detach；默认映射到 WCAS `stop`    |
+| `verbose`            | bool   | 输出连接与窗口选择日志                                      |
 
 UI 负责解析 `library` 的绝对路径，并调用 `MaaCustomControllerCreateFromLibrary(library_path, config_json)` 创建控制器。动态库需定义 `MAA_PLUGIN_EXPORTS`、包含 `<MaaPlugin/MaaCustomControllerPlugin.h>`、链接 `MaaFramework::MaaFramework`，并导出：
 

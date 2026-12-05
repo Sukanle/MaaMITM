@@ -21,24 +21,21 @@
 #include <system_error>
 #include <vector>
 
-namespace
-{
+namespace {
 
-constexpr uint64_t kSdmMagic = 0x5743415353444D31ULL; // "WCASSDM1"
+constexpr uint64_t kSdmMagic = 0x5743415353444D31ULL;   // "WCASSDM1"
 constexpr uint32_t kSdmVersion = 1;
 constexpr uint32_t kSdmMaxSlots = 64;
 
-enum class SlotState : uint32_t
-{
+enum class SlotState : uint32_t {
     Free = 0,
     Writing = 1,
     Ready = 2,
     Reading = 3,
 };
 
-struct SdmFrame
-{
-    const uint8_t* data = nullptr;
+struct SdmFrame {
+    const uint8_t *data = nullptr;
     uint32_t width = 0;
     uint32_t height = 0;
     uint32_t stride = 0;
@@ -48,20 +45,18 @@ struct SdmFrame
     uint32_t data_size = 0;
 };
 
-struct SdmHeader
-{
+struct SdmHeader {
     uint64_t magic = 0;
     uint32_t version = 0;
     uint32_t slot_count = 0;
     uint32_t slot_bytes = 0;
     uint32_t header_bytes = 0;
-    std::atomic<uint32_t> latest_seq { 0 };
+    std::atomic<uint32_t> latest_seq{0};
 };
 
-struct SdmSlot
-{
-    std::atomic<uint32_t> state { static_cast<uint32_t>(SlotState::Free) };
-    std::atomic<uint32_t> seq { 0 };
+struct SdmSlot {
+    std::atomic<uint32_t> state{static_cast<uint32_t>(SlotState::Free)};
+    std::atomic<uint32_t> seq{0};
     uint32_t width = 0;
     uint32_t height = 0;
     uint32_t stride = 0;
@@ -75,15 +70,12 @@ static_assert(std::atomic<uint32_t>::is_always_lock_free);
 static_assert(sizeof(SdmHeader) == 32);
 static_assert(sizeof(SdmSlot) == 40);
 
-bool write_all(int fd, const void* data, size_t size)
-{
-    const auto* bytes = static_cast<const uint8_t*>(data);
+bool write_all(int fd, const void *data, size_t size) {
+    const auto *bytes = static_cast<const uint8_t *>(data);
     while (size > 0) {
         const ssize_t written = ::write(fd, bytes, size);
         if (written < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
+            if (errno == EINTR) { continue; }
             return false;
         }
         bytes += written;
@@ -92,40 +84,32 @@ bool write_all(int fd, const void* data, size_t size)
     return true;
 }
 
-bool read_all(int fd, void* data, size_t size)
-{
-    auto* bytes = static_cast<uint8_t*>(data);
+bool read_all(int fd, void *data, size_t size) {
+    auto *bytes = static_cast<uint8_t *>(data);
     while (size > 0) {
         const ssize_t received = ::read(fd, bytes, size);
         if (received < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
+            if (errno == EINTR) { continue; }
             return false;
         }
-        if (received == 0) {
-            return false;
-        }
+        if (received == 0) { return false; }
         bytes += received;
         size -= static_cast<size_t>(received);
     }
     return true;
 }
 
-bool is_newer(uint32_t lhs, uint32_t rhs)
-{
+bool is_newer(uint32_t lhs, uint32_t rhs) {
     return static_cast<std::int32_t>(lhs - rhs) > 0;
 }
 
-} // namespace
+}   // namespace
 
-class SdmReader
-{
+class SdmReader {
 public:
     ~SdmReader() { close(); }
 
-    bool open(const std::string& name, std::string& error)
-    {
+    bool open(const std::string &name, std::string &error) {
         close();
         if (name.empty()) {
             error = "empty SDM channel name";
@@ -139,7 +123,7 @@ public:
             return false;
         }
 
-        struct stat status { };
+        struct stat status{};
         if (::fstat(fd_, &status) != 0) {
             error = "fstat " + shm_name + ": " + strerror(errno);
             close();
@@ -147,7 +131,7 @@ public:
         }
 
         size_ = static_cast<size_t>(status.st_size);
-        base_ = static_cast<uint8_t*>(::mmap(nullptr, size_, PROT_READ | PROT_WRITE, MAP_SHARED, fd_, 0));
+        base_ = static_cast<uint8_t *>(::mmap(nullptr, size_, PROT_READ | PROT_WRITE, MAP_SHARED, fd_, 0));
         if (base_ == MAP_FAILED) {
             base_ = nullptr;
             error = "mmap " + shm_name + ": " + strerror(errno);
@@ -155,7 +139,7 @@ public:
             return false;
         }
 
-        header_ = reinterpret_cast<SdmHeader*>(base_);
+        header_ = reinterpret_cast<SdmHeader *>(base_);
         if (header_->magic != kSdmMagic || header_->version != kSdmVersion) {
             error = "SDM header mismatch";
             close();
@@ -174,14 +158,13 @@ public:
             return false;
         }
 
-        slots_ = reinterpret_cast<SdmSlot*>(base_ + sizeof(SdmHeader));
+        slots_ = reinterpret_cast<SdmSlot *>(base_ + sizeof(SdmHeader));
         name_ = name;
         return true;
     }
 
-    bool read_latest(SdmFrame& frame, std::string& error)
-    {
-        frame = { };
+    bool read_latest(SdmFrame &frame, std::string &error) {
+        frame = {};
         if (!header_ || !slots_) {
             error = "SDM channel is not open";
             return false;
@@ -206,12 +189,12 @@ public:
             }
 
             uint32_t expected = static_cast<uint32_t>(SlotState::Ready);
-            if (!slots_[best]
-                     .state.compare_exchange_strong(expected, static_cast<uint32_t>(SlotState::Reading), std::memory_order_acq_rel)) {
+            if (!slots_[best].state.compare_exchange_strong(expected, static_cast<uint32_t>(SlotState::Reading),
+                                                            std::memory_order_acq_rel)) {
                 continue;
             }
 
-            const SdmSlot& slot = slots_[best];
+            const SdmSlot &slot = slots_[best];
             if (slot.data_offset > size_ || slot.data_size > size_ - slot.data_offset) {
                 slots_[best].state.store(static_cast<uint32_t>(SlotState::Free), std::memory_order_release);
                 error = "SDM slot range invalid";
@@ -233,23 +216,21 @@ public:
         return false;
     }
 
-    void release(SdmFrame& frame)
-    {
+    void release(SdmFrame &frame) {
         if (!slots_ || frame.slot >= header_->slot_count) {
-            frame = { };
+            frame = {};
             return;
         }
-        auto& slot = slots_[frame.slot];
-        if (slot.seq.load(std::memory_order_acquire) == frame.seq
-            && slot.state.load(std::memory_order_acquire) == static_cast<uint32_t>(SlotState::Reading)) {
+        auto &slot = slots_[frame.slot];
+        if (slot.seq.load(std::memory_order_acquire) == frame.seq &&
+            slot.state.load(std::memory_order_acquire) == static_cast<uint32_t>(SlotState::Reading)) {
             slot.state.store(static_cast<uint32_t>(SlotState::Free), std::memory_order_release);
         }
-        frame = { };
+        frame = {};
     }
 
 private:
-    void close()
-    {
+    void close() {
         if (base_) {
             ::munmap(base_, size_);
             base_ = nullptr;
@@ -265,43 +246,35 @@ private:
     }
 
     int fd_ = -1;
-    uint8_t* base_ = nullptr;
+    uint8_t *base_ = nullptr;
     size_t size_ = 0;
-    SdmHeader* header_ = nullptr;
-    SdmSlot* slots_ = nullptr;
+    SdmHeader *header_ = nullptr;
+    SdmSlot *slots_ = nullptr;
     std::string name_;
 };
 
 WcasClient::WcasClient(std::string socket_path)
     : socket_path_(std::move(socket_path))
-    , sdm_(std::make_unique<SdmReader>())
-{
-}
+    , sdm_(std::make_unique<SdmReader>()) {}
 
-WcasClient::~WcasClient()
-{
+WcasClient::~WcasClient() {
     close();
 }
 
-std::vector<std::string> WcasClient::resolve_socket_candidates(std::string& error) const
-{
-    if (!socket_path_.empty()) {
-        return { socket_path_ };
-    }
+std::vector<std::string> WcasClient::resolve_socket_candidates(std::string &error) const {
+    if (!socket_path_.empty()) { return {socket_path_}; }
 
-    const char* runtime = std::getenv("XDG_RUNTIME_DIR");
+    const char *runtime = std::getenv("XDG_RUNTIME_DIR");
     if (!runtime || !*runtime) {
         error = "XDG_RUNTIME_DIR is not set; pass --socket";
-        return { };
+        return {};
     }
 
     const auto dir = std::filesystem::path(runtime) / "wcas";
     std::vector<std::string> candidates;
-    const auto add_candidate = [&candidates](const std::filesystem::path& path) {
+    const auto add_candidate = [&candidates](const std::filesystem::path &path) {
         const std::string text = path.string();
-        if (std::find(candidates.begin(), candidates.end(), text) == candidates.end()) {
-            candidates.push_back(text);
-        }
+        if (std::find(candidates.begin(), candidates.end(), text) == candidates.end()) { candidates.push_back(text); }
     };
 
     std::error_code ec;
@@ -309,11 +282,8 @@ std::vector<std::string> WcasClient::resolve_socket_candidates(std::string& erro
     const auto target = std::filesystem::read_symlink(latest, ec);
     if (!ec && !target.empty()) {
         const auto resolved = target.is_absolute() ? target : dir / target;
-        if (std::filesystem::exists(resolved, ec) && !ec) {
-            add_candidate(resolved);
-        }
-    }
-    else {
+        if (std::filesystem::exists(resolved, ec) && !ec) { add_candidate(resolved); }
+    } else {
         // Some filesystems cannot create symlinks; WCAS then writes the path
         // into `latest` as plain text.
         ec.clear();
@@ -321,24 +291,17 @@ std::vector<std::string> WcasClient::resolve_socket_candidates(std::string& erro
             std::ifstream file(latest);
             std::string line;
             if (std::getline(file, line) && !line.empty()) {
-                if (line.back() == '\r') {
-                    line.pop_back();
-                }
+                if (line.back() == '\r') { line.pop_back(); }
                 std::filesystem::path path(line);
-                if (!path.is_absolute()) {
-                    path = dir / path;
-                }
-                if (std::filesystem::exists(path, ec) && !ec) {
-                    add_candidate(path);
-                }
+                if (!path.is_absolute()) { path = dir / path; }
+                if (std::filesystem::exists(path, ec) && !ec) { add_candidate(path); }
             }
         }
     }
 
     // `latest` may point at a dead socket after SIGKILL. Keep it first, then
     // try the newest other sockets in descending mtime order.
-    struct SocketEntry
-    {
+    struct SocketEntry {
         std::filesystem::path path;
         std::filesystem::file_time_type time;
     };
@@ -346,65 +309,50 @@ std::vector<std::string> WcasClient::resolve_socket_candidates(std::string& erro
     std::vector<SocketEntry> sockets;
     std::filesystem::directory_iterator iterator(dir, ec);
     if (!ec) {
-        for (const auto& entry : iterator) {
-            if (entry.path().extension() != ".sock") {
-                continue;
-            }
+        for (const auto &entry : iterator) {
+            if (entry.path().extension() != ".sock") { continue; }
             std::error_code time_error;
             const auto time = entry.last_write_time(time_error);
-            if (time_error) {
-                continue;
-            }
-            sockets.push_back({ entry.path(), time });
+            if (time_error) { continue; }
+            sockets.push_back({entry.path(), time});
         }
     }
-    std::sort(sockets.begin(), sockets.end(), [](const SocketEntry& lhs, const SocketEntry& rhs) { return lhs.time > rhs.time; });
-    for (const auto& entry : sockets) {
-        add_candidate(entry.path);
-    }
+    std::sort(sockets.begin(), sockets.end(),
+              [](const SocketEntry &lhs, const SocketEntry &rhs) { return lhs.time > rhs.time; });
+    for (const auto &entry : sockets) { add_candidate(entry.path); }
 
-    if (candidates.empty()) {
-        error = "no WCAS socket under " + dir.string();
-    }
+    if (candidates.empty()) { error = "no WCAS socket under " + dir.string(); }
     return candidates;
 }
 
-bool WcasClient::connect(std::string& error)
-{
+bool WcasClient::connect(std::string &error) {
     close();
     error.clear();
 
     const auto candidates = resolve_socket_candidates(error);
-    if (candidates.empty()) {
-        return false;
-    }
+    if (candidates.empty()) { return false; }
 
     std::string last_error;
-    for (const auto& candidate : candidates) {
+    for (const auto &candidate : candidates) {
         socket_path_ = candidate;
         std::string attempt_error;
-        if (connect_socket(attempt_error)) {
-            return true;
-        }
+        if (connect_socket(attempt_error)) { return true; }
         last_error = std::move(attempt_error);
     }
 
     error = last_error.empty() ? "failed to connect to WCAS" : last_error;
-    if (candidates.size() > 1) {
-        error += " (tried " + std::to_string(candidates.size()) + " sockets)";
-    }
+    if (candidates.size() > 1) { error += " (tried " + std::to_string(candidates.size()) + " sockets)"; }
     return false;
 }
 
-bool WcasClient::connect_socket(std::string& error)
-{
+bool WcasClient::connect_socket(std::string &error) {
     fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd_ < 0) {
         error = "socket: " + std::string(strerror(errno));
         return false;
     }
 
-    sockaddr_un address { };
+    sockaddr_un address{};
     address.sun_family = AF_UNIX;
     if (socket_path_.size() >= sizeof(address.sun_path)) {
         error = "WCAS socket path is too long";
@@ -413,7 +361,7 @@ bool WcasClient::connect_socket(std::string& error)
     }
     memcpy(address.sun_path, socket_path_.c_str(), socket_path_.size() + 1);
 
-    if (::connect(fd_, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0) {
+    if (::connect(fd_, reinterpret_cast<sockaddr *>(&address), sizeof(address)) != 0) {
         error = "connect " + socket_path_ + ": " + strerror(errno);
         close();
         return false;
@@ -421,8 +369,7 @@ bool WcasClient::connect_socket(std::string& error)
     return true;
 }
 
-void WcasClient::close()
-{
+void WcasClient::close() {
     if (fd_ >= 0) {
         ::close(fd_);
         fd_ = -1;
@@ -433,20 +380,19 @@ void WcasClient::close()
     sdm_name_.clear();
 }
 
-bool WcasClient::call(const std::string& method, const json::object& params, json::value& result, std::string& error)
-{
+bool WcasClient::call(const std::string &method, const json::object &params, json::value &result, std::string &error) {
     error.clear();
-    result = { };
+    result = {};
     if (fd_ < 0) {
         error = "WCAS is not connected";
         return false;
     }
 
-    json::object request {
-        { "jsonrpc", "2.0" },
-        { "id", next_id_++ },
-        { "method", method },
-        { "params", params },
+    json::object request{
+        {"jsonrpc", "2.0"},
+        {"id", next_id_++},
+        {"method", method},
+        {"params", params},
     };
     const std::string payload = json::value(std::move(request)).to_string();
     if (payload.size() > std::numeric_limits<uint32_t>::max()) {
@@ -487,15 +433,14 @@ bool WcasClient::call(const std::string& method, const json::object& params, jso
         return false;
     }
 
-    const auto& object = parsed->as_object();
+    const auto &object = parsed->as_object();
     if (auto error_it = object.find("error"); error_it) {
-        const auto& value = *error_it;
+        const auto &value = *error_it;
         if (value.is_object()) {
-            const auto& error_object = value.as_object();
+            const auto &error_object = value.as_object();
             const auto message_it = error_object.find("message");
             error = message_it && message_it->is_string() ? message_it->as_string() : "WCAS request failed";
-        }
-        else {
+        } else {
             error = "WCAS request failed";
         }
         return false;
@@ -503,46 +448,38 @@ bool WcasClient::call(const std::string& method, const json::object& params, jso
 
     const auto result_it = object.find("result");
     if (!result_it) {
-        result = json::object { };
+        result = json::object{};
         return true;
     }
     result = *result_it;
     return true;
 }
 
-bool WcasClient::capture(WcasFrame& frame, std::string& error)
-{
+bool WcasClient::capture(WcasFrame &frame, std::string &error) {
     json::value result;
-    if (!call("capture_sdm", json::object { }, result, error)) {
-        return false;
-    }
+    if (!call("capture_sdm", json::object{}, result, error)) { return false; }
     if (!result.is_object()) {
         error = "capture_sdm returned a non-object";
         return false;
     }
 
-    const auto& object = result.as_object();
+    const auto &object = result.as_object();
     const auto channel_it = object.find("channel");
     if (!channel_it || !channel_it->is_string()) {
         error = "capture_sdm did not return an SDM channel";
         return false;
     }
 
-    if (!open_channel(channel_it->as_string(), error)) {
-        return false;
-    }
+    if (!open_channel(channel_it->as_string(), error)) { return false; }
     return read_channel(frame, error);
 }
 
-bool WcasClient::open_channel(const std::string& channel, std::string& error)
-{
+bool WcasClient::open_channel(const std::string &channel, std::string &error) {
     if (channel.empty()) {
         error = "empty SDM channel";
         return false;
     }
-    if (channel == sdm_name_ && sdm_) {
-        return true;
-    }
+    if (channel == sdm_name_ && sdm_) { return true; }
     if (!sdm_->open(channel, error)) {
         sdm_name_.clear();
         return false;
@@ -551,8 +488,7 @@ bool WcasClient::open_channel(const std::string& channel, std::string& error)
     return true;
 }
 
-bool WcasClient::read_channel(WcasFrame& frame, std::string& error)
-{
+bool WcasClient::read_channel(WcasFrame &frame, std::string &error) {
     if (!sdm_ || sdm_name_.empty()) {
         error = "SDM channel is not open";
         return false;
@@ -560,20 +496,15 @@ bool WcasClient::read_channel(WcasFrame& frame, std::string& error)
     return read_slot(frame, error);
 }
 
-bool WcasClient::read_slot(WcasFrame& frame, std::string& error)
-{
+bool WcasClient::read_slot(WcasFrame &frame, std::string &error) {
     frame.bgr.clear();
     frame.width = 0;
     frame.height = 0;
 
     SdmFrame slot;
-    if (!sdm_->read_latest(slot, error)) {
-        return false;
-    }
+    if (!sdm_->read_latest(slot, error)) { return false; }
 
-    const auto release = [this, &slot]() {
-        sdm_->release(slot);
-    };
+    const auto release = [this, &slot]() { sdm_->release(slot); };
 
     if (slot.width == 0 || slot.height == 0 || slot.stride == 0 || slot.data == nullptr || slot.data_size == 0) {
         release();
@@ -605,13 +536,13 @@ bool WcasClient::read_slot(WcasFrame& frame, std::string& error)
 
     if (slot.format == 1) {
         for (uint32_t y = 0; y < slot.height; ++y) {
-            memcpy(frame.bgr.data() + static_cast<size_t>(y) * row_bytes, slot.data + static_cast<size_t>(y) * slot.stride, row_bytes);
+            memcpy(frame.bgr.data() + static_cast<size_t>(y) * row_bytes,
+                   slot.data + static_cast<size_t>(y) * slot.stride, row_bytes);
         }
-    }
-    else {
+    } else {
         for (uint32_t y = 0; y < slot.height; ++y) {
-            const auto* src = slot.data + static_cast<size_t>(y) * slot.stride;
-            auto* dst = frame.bgr.data() + static_cast<size_t>(y) * row_bytes;
+            const auto *src = slot.data + static_cast<size_t>(y) * slot.stride;
+            auto *dst = frame.bgr.data() + static_cast<size_t>(y) * row_bytes;
             for (uint32_t x = 0; x < slot.width; ++x) {
                 dst[x * 3 + 0] = src[x * 4 + 0];
                 dst[x * 3 + 1] = src[x * 4 + 1];

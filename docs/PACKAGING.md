@@ -45,10 +45,10 @@
 ### MaaMITM
 
 - `controllers/libwcas_maa_controller.so`
-    - **必须使用 `cmake --install` 的产物**，不要用 `build/bin/`。
-    - 已验证：install 后的插件没有开发机绝对 RPATH。
+  - **必须使用 `cmake --install` 的产物**，不要用 `build/bin/`。
+  - 已验证：install 后的插件没有开发机绝对 RPATH。
 - `controllers/interface.wcas.example.json`
-    - 目前只是控制器条目，不是完整 PI V2 `interface.json`，需要修正或改为合并说明。
+  - 目前只是控制器条目，不是完整 PI V2 `interface.json`，需要修正或改为合并说明。
 - `wcas_maa_adapter` 可选，仅用于诊断；普通 UI 用户不需要。
 
 ### WCAS 运行时
@@ -58,8 +58,7 @@
 - `libabix-runtime-pool.so.2`、`libabix-runtime-rcu.so.2`
 - `libdrmtap.so.0`
 - Boost 1.92 运行库：`program_options`、`json`、`container`、`filesystem`
-    - MaaFramework 的 Boost 是静态链接进 `libMaaUtils.so`，没有可共享的 `libboost_*.so`；
-      WCAS 是独立进程，因此 Boost 只能随 WCAS 一起发布或由系统提供。
+  - MaaFramework 的 Boost 是静态链接进 `libMaaUtils.so`，没有可共享的 `libboost_*.so`； WCAS 是独立进程，因此 Boost 只能随 WCAS 一起发布或由系统提供。
 - `drmtap-helper`（可选，KMS 回退）
 - `wcasrun.sh` 及可选的 Proton / DLL override 脚本
 - `config/games/*.toml.example`
@@ -198,29 +197,29 @@ PROTONPATH = '~/.local/share/Steam/compatibilitytools.d/DW-Proton Latest'
 
 ```json
 {
-    "interface_version": 2,
-    "name": "MaaMITM-WCAS",
-    "label": "WCAS (Wayland)",
-    "version": "0.1.0",
-    "controller": [
-        {
-            "name": "WCAS",
-            "label": "WCAS (Wayland)",
-            "type": "Custom",
-            "custom": {
-                "library": "controllers/libwcas_maa_controller.so",
-                "config": {
-                    "socket": "",
-                    "window_title": "",
-                    "window_index": -1,
-                    "frames_fps": 30,
-                    "use_win32_vk_code": true,
-                    "stop_app_detach": true
-                }
-            }
+  "interface_version": 2,
+  "name": "MaaMITM-WCAS",
+  "label": "WCAS (Wayland)",
+  "version": "0.1.0",
+  "controller": [
+    {
+      "name": "WCAS",
+      "label": "WCAS (Wayland)",
+      "type": "Custom",
+      "custom": {
+        "library": "controllers/libwcas_maa_controller.so",
+        "config": {
+          "socket": "",
+          "window_title": "",
+          "window_index": -1,
+          "frames_fps": 30,
+          "use_win32_vk_code": true,
+          "stop_app_detach": true
         }
-    ],
-    "resource": []
+      }
+    }
+  ],
+  "resource": []
 }
 ```
 
@@ -267,4 +266,3 @@ docs/INSTALL.md             # 安装、启动、验收、故障排查
 - WCAS 二进制与库的 RPATH 已改为 `$ORIGIN` / `$ORIGIN/../lib`；
 - 在无关 cwd、无 `LD_LIBRARY_PATH` 下 `wcasrun --help`、`wcasctl --help`、`run-wcas.sh --help` 正常；
 - 解压后的发布包启动 WCAS demo，打包后的插件可以连接并成功截图（960×640）。
-

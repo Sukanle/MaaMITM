@@ -23,7 +23,10 @@ STAGE="$DIST_DIR/MaaMITM-WCAS"
 ARCHIVE="$DIST_DIR/MaaMITM-WCAS-$VERSION.tar.gz"
 
 log() { printf '[package] %s\n' "$*"; }
-die() { printf '[package] ERROR: %s\n' "$*" >&2; exit 1; }
+die() {
+    printf '[package] ERROR: %s\n' "$*" >&2
+    exit 1
+}
 
 require_file() { [ -e "$1" ] || die "missing required file: $1"; }
 require_exec() { [ -x "$1" ] || die "missing required executable: $1"; }
@@ -83,7 +86,7 @@ if [ -n "$boost_libs" ]; then
         [ -f "$lib" ] || die "Boost runtime library not found: $lib"
         cp -L "$lib" "$STAGE/wcas/lib/"
         log "  $(basename "$lib")"
-    done <<< "$boost_libs"
+    done <<<"$boost_libs"
 else
     log "WCAS has no dynamic Boost dependency; skipping Boost bundle"
 fi

@@ -99,13 +99,15 @@ wcas_maa_adapter \
 
 ### 帧数据传输
 
-默认情况下，每次执行`screencap`操作时，适配器会先发送一次`capture_sdm`控制指令，然后读取最新的SDM数据。对于需要高频自动处理的场景，可订阅WCAS的帧数据流：
+默认情况下，每次执行 `screencap` 操作时，适配器才发送一次 `capture_sdm` 控制指令，然后读取最新的 SDM 数据。MaaFramework 是截图驱动而不是视频流驱动，因此 `frames_fps` 默认是 `0`：没有截图请求时，WCAS 不做像素采集，CPU 占用应保持空闲。
+
+只有确实需要连续视频流时才显式订阅 WCAS 帧通道：
 
 ```sh
 wcas_maa_adapter --frames 30 --resource ... --entry ...
 ```
 
-使用`--frames FPS`参数时，WCAS会持续在后台向SDM环写入数据，而适配器仅映射相应通道并读取最新的可用数据。适配器大约每秒查询一次`frames.status`，以便在WCAS因窗口大小变化而重建SDM环时及时调整。当适配器断开连接时，该订阅关系也会自动解除。
+使用 `--frames FPS` 参数时，WCAS 会持续在后台向 SDM 环写入数据，而适配器仅映射相应通道并读取最新的可用数据。这会持续产生采集、GPU 回读和共享内存拷贝成本；普通 MaaFramework pipeline 不应开启。适配器大约每秒查询一次 `frames.status`，以便在 WCAS 因窗口大小变化而重建 SDM 环时及时调整。当适配器断开连接时，该订阅关系也会自动解除。
 
 ### 坐标系统
 
@@ -152,12 +154,12 @@ MaaFramework通常会将截图缩放到目标窗口大小，并将输入坐标�
 - 窗口：`0x0` helper + 有效窗口（`3838x2158`）；适配器自动跳过 `0x0`
 - 截图：`wcasctl capture` 与 `wcas_maa_adapter --raw-size --probe` 均成功
 - 输入：点击、`pointer.move` / `pointer.relative`、水平拖拽翻页均成功
-- 宿主：`window_index=1`、`frames_fps=30`，`-d` 模式跑通真实 pipeline
+- 宿主：`window_index=1`、`frames_fps=0`，`-d` 模式跑通真实 pipeline
 - 退出：手动关闭、`wcasctl stop`、MaaFW `StopApp`、`SIGTERM` 均无 Proton/Wine/游戏进程残留
 - 宿主正常退出时按设计保留游戏；随后 `wcasctl stop` 可完整清理
 - `SIGKILL` 后进程全部退出，但会残留 dead socket / `latest`；SDM 段由 WCAS 启动时 `Channel::cleanup_stale()` 回收
 - `latest` dead socket 回退：dead `latest` + 同目录 live `.sock` 可成功连接；显式传入 dead `--socket` 按预期失败
-- 2026-12-02 新版 WCAS（`wcasrun` / `config/games/hypergryph.toml`）：IPC 版本 1 与 SDM 布局未变；`--probe`、`--frames 30`、`--list-windows` 均正常，`wcasctl stop` 无残留
+- 2026-12-02 新版 WCAS（`wcasrun` / `config/games/hypergryph.toml`）：IPC 版本 1 与 SDM 布局未变；`--probe`、按需 `capture_sdm`、`--list-windows` 均正常，`wcasctl stop` 无残留
 
 ## 当前限制
 
@@ -180,7 +182,7 @@ MaaFramework通常会将截图缩放到目标窗口大小，并将输入坐标�
     "config": {
       "socket": "/run/user/1000/wcas/1234.sock",
       "window_title": "My Game",
-      "frames_fps": 30
+      "frames_fps": 0
     }
   }
 }
@@ -188,17 +190,17 @@ MaaFramework通常会将截图缩放到目标窗口大小，并将输入坐标�
 
 `config` 支持的字段：
 
-| 字段                 | 类型   | 说明                                                        |
-| -------------------- | ------ | ----------------------------------------------------------- |
-| `socket`             | string | WCAS UDS socket；留空时使用 `$XDG_RUNTIME_DIR/wcas/latest`  |
-| `window_index`       | number | 目标窗口索引；`-1` 表示自动选择                             |
-| `window_title`       | string | 按标题子串选择窗口                                          |
-| `window_app_id`      | string | 按 `app_id` 子串选择窗口                                    |
-| `auto_select_window` | bool   | 为 `false` 时保留 WCAS 当前窗口选择；默认 `true`            |
-| `frames_fps`         | number | 大于 0 时订阅连续帧；`0` 表示按需 `capture_sdm`；范围 0–240 |
-| `use_win32_vk_code`  | bool   | 为 `true` 时按键使用 Win32 VK 码；否则使用 Linux evdev 码   |
-| `stop_app_detach`    | bool   | 为 `true` 时 `StopApp` 仅 detach；默认映射到 WCAS `stop`    |
-| `verbose`            | bool   | 输出连接与窗口选择日志                                      |
+| 字段                 | 类型   | 说明                                                                                           |
+| -------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `socket`             | string | WCAS UDS socket；留空时使用 `$XDG_RUNTIME_DIR/wcas/latest`                                     |
+| `window_index`       | number | 目标窗口索引；`-1` 表示自动选择                                                                |
+| `window_title`       | string | 按标题子串选择窗口                                                                             |
+| `window_app_id`      | string | 按 `app_id` 子串选择窗口                                                                       |
+| `auto_select_window` | bool   | 为 `false` 时保留 WCAS 当前窗口选择；默认 `true`                                               |
+| `frames_fps`         | number | 默认 `0`，每次截图请求执行一次 `capture_sdm`；大于 0 时才会订阅连续帧（0–240），仅供视频流场景 |
+| `use_win32_vk_code`  | bool   | 为 `true` 时按键使用 Win32 VK 码；否则使用 Linux evdev 码                                      |
+| `stop_app_detach`    | bool   | 为 `true` 时 `StopApp` 仅 detach；默认映射到 WCAS `stop`                                       |
+| `verbose`            | bool   | 输出连接与窗口选择日志                                                                         |
 
 UI 负责解析 `library` 的绝对路径，并调用 `MaaCustomControllerCreateFromLibrary(library_path, config_json)` 创建控制器。动态库需定义 `MAA_PLUGIN_EXPORTS`、包含 `<MaaPlugin/MaaCustomControllerPlugin.h>`、链接 `MaaFramework::MaaFramework`，并导出：
 

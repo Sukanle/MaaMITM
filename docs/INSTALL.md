@@ -83,7 +83,7 @@ cp interface.example.json interface.json
           "window_index": -1,
           "window_title": "",
           "window_app_id": "",
-          "frames_fps": 30,
+          "frames_fps": 0,
           "use_win32_vk_code": true,
           "stop_app_detach": true
         }
@@ -138,15 +138,15 @@ command = '.../Arknights.exe'
 
 在 `interface.json` 的 WCAS `config` 中：
 
-| 字段                | 说明                                        |
-| ------------------- | ------------------------------------------- |
-| `socket`            | 留空使用 `$XDG_RUNTIME_DIR/wcas/latest`     |
-| `window_index`      | 明确窗口索引；`-1` 自动                     |
-| `window_title`      | 按标题选择，推荐用于避免选到公告/启动器窗口 |
-| `window_app_id`     | 按 app_id 选择                              |
-| `frames_fps`        | 30 适用于明日方舟；3D 游戏可试 60           |
-| `use_win32_vk_code` | MAA 资源若使用 Win32 VK，设为 `true`        |
-| `stop_app_detach`   | `true` 时 StopApp 不结束 WCAS 会话          |
+| 字段                | 说明                                                    |
+| ------------------- | ------------------------------------------------------- |
+| `socket`            | 留空使用 `$XDG_RUNTIME_DIR/wcas/latest`                 |
+| `window_index`      | 明确窗口索引；`-1` 自动                                 |
+| `window_title`      | 按标题选择，推荐用于避免选到公告/启动器窗口             |
+| `window_app_id`     | 按 app_id 选择                                          |
+| `frames_fps`        | 默认 `0`：按 MAA 截图请求取帧；仅连续视频流才设为 30/60 |
+| `use_win32_vk_code` | MAA 资源若使用 Win32 VK，设为 `true`                    |
+| `stop_app_detach`   | `true` 时 StopApp 不结束 WCAS 会话                      |
 
 注意：
 

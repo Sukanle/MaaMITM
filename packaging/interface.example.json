@@ -17,7 +17,7 @@
                     "window_index": -1,
                     "window_title": "",
                     "window_app_id": "",
-                    "frames_fps": 30,
+                    "frames_fps": 0,
                     "use_win32_vk_code": true,
                     "stop_app_detach": true
                 }

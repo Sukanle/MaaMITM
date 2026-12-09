@@ -66,13 +66,15 @@ dist/MaaMITM-WCAS-<version>.tar.gz
     "config": {
       "socket": "",
       "window_title": "My Game",
-      "frames_fps": 30
+      "frames_fps": 0
     }
   }
 }
 ```
 
 `library` 相对入口 `interface.json` 所在目录，必须包含文件名和平台扩展名。`config` 由具体控制器解释。
+
+`frames_fps` 保持 `0`：MaaFramework 按截图请求驱动，插件只在 `screencap` 时执行一次 `capture_sdm`。把它设为 30/60 会显式订阅 WCAS 连续帧流，空闲时也会持续采集并拷贝像素，只应在确实需要视频流时使用。
 
 WCAS 的配置字段、生命周期和限制见 [controllers/wcas/README.md](controllers/wcas/README.md)。
 

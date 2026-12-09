@@ -212,7 +212,7 @@ PROTONPATH = '~/.local/share/Steam/compatibilitytools.d/DW-Proton Latest'
           "socket": "",
           "window_title": "",
           "window_index": -1,
-          "frames_fps": 30,
+          "frames_fps": 0,
           "use_win32_vk_code": true,
           "stop_app_detach": true
         }

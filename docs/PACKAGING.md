@@ -200,7 +200,7 @@ PROTONPATH = '~/.local/share/Steam/compatibilitytools.d/DW-Proton Latest'
   "interface_version": 2,
   "name": "MaaMITM-WCAS",
   "label": "WCAS (Wayland)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "controller": [
     {
       "name": "WCAS",

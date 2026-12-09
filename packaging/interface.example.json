@@ -2,7 +2,7 @@
     "interface_version": 2,
     "name": "MaaMITM-WCAS",
     "label": "MaaMITM WCAS",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "MaaMITM WCAS controller package. Merge your resource and task entries before use.",
     "controller": [
         {

@@ -78,6 +78,14 @@ dist/MaaMITM-WCAS-<version>.tar.gz
 
 WCAS 的配置字段、生命周期和限制见 [controllers/wcas/README.md](controllers/wcas/README.md)。
 
+## 背景文档
+
+- [WCAS 与 MAA Linux 控制器对比](docs/MAA-COMPARISON.md)
+- [WCAS Proton/Wine 集成指南](docs/PROTON.md)
+- [MaaFramework 兼容性](docs/COMPATIBILITY.md)
+- [安装与测试](docs/INSTALL.md)
+- [发布打包](docs/PACKAGING.md)
+
 ## 安全
 
 加载动态库等同于以 UI 进程权限执行项目代码。Client 应只加载受信任项目提供的控制器库，并按自身策略确认来源。WCAS 的 IPC 安全模型（同 UID、`0600` socket、`0700` 目录）见 [WCAS 安全文档](https://github.com/Sukanle/WCAS/blob/main/docs/SECURITY.md)。

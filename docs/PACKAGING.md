@@ -63,7 +63,7 @@
 - `wcasrun.sh` 及可选的 Proton / DLL override 脚本
 - `config/games/*.toml.example`
 - `wcas-launch-helper.exe`（终末地 `parent-spoof` 直接启动需要）
-- 许可证：WCAS、ABIX、libdrmtap、Boost、OpenCV 等
+- 许可证：WCAS、ABIX、libdrmtap、Boost 等
 
 ## 3. 不能一起打包的内容
 
@@ -157,7 +157,7 @@ exec "$HERE/scripts/wcas/wcasrun.sh" "$@"
 仍需用户发行版提供：
 
 - tomlplusplus 3
-- OpenCV 5.1（core、imgproc、imgcodecs、geometry、flann）
+- libpng 1.6（PNG 编解码）
 - fmt 12
 - liburing、pcre2
 - Wayland client/server、xkbcommon、xcb、xcb-composite
@@ -166,7 +166,7 @@ exec "$HERE/scripts/wcas/wcasrun.sh" "$@"
 这些版本比常见发行版新。发布策略二选一：
 
 1. **薄包**：补带 Boost，其余要求用户安装匹配的系统依赖，提供 `check-deps.sh`。
-2. **厚包**：把 OpenCV 等非系统图形库也放进 `wcas/lib`，修正 RPATH，并在干净容器/发行版验证。
+2. **厚包**：把额外运行库（例如更新版 libpng）放进 `wcas/lib`，修正 RPATH，并在干净容器/发行版验证。
 
 不建议把 Vulkan ICD、Mesa、X11/Wayland、glibc 一起打包。
 
@@ -200,7 +200,7 @@ PROTONPATH = '~/.local/share/Steam/compatibilitytools.d/DW-Proton Latest'
   "interface_version": 2,
   "name": "MaaMITM-WCAS",
   "label": "WCAS (Wayland)",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "controller": [
     {
       "name": "WCAS",

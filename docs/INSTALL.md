@@ -29,7 +29,7 @@
 
 如果提示缺失库，按发行版安装对应包。
 
-薄包已携带 WCAS 使用的 Boost 1.92 运行库，但 OpenCV、tomlplusplus、fmt 等仍需系统提供。
+薄包已携带 WCAS 使用的 Boost 1.92 运行库，但 libpng、tomlplusplus、fmt 等仍需系统提供。
 
 ## 2. 解压与放置
 
